@@ -1,0 +1,448 @@
+{# Auto Office Dashboard - Jinja2 template #}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auto Office - 智能办公仪表盘</title>
+<style>
+  :root {
+    --bg: #08080d;
+    --card: #111118;
+    --card2: #16161f;
+    --text: #e1e1ea;
+    --text2: #9898a8;
+    --text3: #585868;
+    --a: #7b7ef0;
+    --b: #b37ef0;
+    --c: #4ee0c8;
+    --d: #f09e7e;
+    --e: #f07eb0;
+    --w: #f0c050;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: radial-gradient(ellipse at 50% 30%, #14141e 0%, var(--bg) 70%);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== Animated background orbs ===== */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(100px);
+    opacity: 0.45;
+    pointer-events: none;
+    z-index: 0;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+    animation-direction: alternate;
+  }
+  .orb-1 {
+    width: 600px; height: 600px;
+    background: var(--a);
+    top: -10%; left: -5%;
+    animation-name: orb1; animation-duration: 12s;
+  }
+  .orb-2 {
+    width: 500px; height: 500px;
+    background: var(--b);
+    bottom: -8%; right: -8%;
+    animation-name: orb2; animation-duration: 14s;
+  }
+  .orb-3 {
+    width: 350px; height: 350px;
+    background: var(--c);
+    top: 50%; left: 55%;
+    animation-name: orb3; animation-duration: 10s;
+  }
+  @keyframes orb1 {
+    0% { transform: translate(0,0) scale(1); }
+    100% { transform: translate(60px,40px) scale(1.15); }
+  }
+  @keyframes orb2 {
+    0% { transform: translate(0,0) scale(1); }
+    100% { transform: translate(-50px,-30px) scale(1.1); }
+  }
+  @keyframes orb3 {
+    0% { transform: translate(0,0) scale(0.8); opacity:0.3; }
+    100% { transform: translate(30px,-50px) scale(1.3); opacity:0.55; }
+  }
+
+  .container { position:relative; z-index:1; max-width:1400px; margin:0 auto; padding:32px 28px; }
+
+  /* ===== Header ===== */
+  .header {
+    display:flex; justify-content:space-between; align-items:center;
+    margin-bottom:32px;
+  }
+  .header-l {
+    display:flex; align-items:center; gap:16px;
+  }
+  .header-logo {
+    width:38px; height:38px; border-radius:12px;
+    background: linear-gradient(135deg, var(--a), var(--b));
+    box-shadow: 0 0 30px rgba(123,126,240,0.35);
+    display:flex; align-items:center; justify-content:center;
+    font-size:18px; font-weight:700; color:#fff;
+  }
+  .header h1 { font-size:18px; font-weight:600; color:var(--text); letter-spacing:-0.3px; }
+  .header h1 em { font-style:normal; background:linear-gradient(135deg,var(--a),var(--c)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+  .header-r { text-align:right; }
+  .header-r .l1 { font-size:11px; color:var(--text3); letter-spacing:2.5px; text-transform:uppercase; }
+  .header-r .l2 { font-size:13px; color:var(--text2); font-weight:500; margin-top:2px; font-variant-numeric:tabular-nums; }
+	  .header-r .l3 { font-size:11px; color:var(--text3); margin-top:6px; display:flex; gap:14px; justify-content:flex-end; }
+	  .header-r .l4 { font-size:11px; color:var(--a); margin-top:3px; letter-spacing:0.5px; }
+
+  /* ===== Stat row ===== */
+  .stat-row { display:grid; grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)); gap:14px; margin-bottom:28px; }
+  .stat-card {
+    position:relative;
+    background: var(--card);
+    border-radius: 14px;
+    padding: 20px;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .stat-card::before {
+    content:""; position:absolute; inset:-1px; border-radius:14px; padding:1px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+    pointer-events:none;
+  }
+  .stat-card:hover { transform:translateY(-2px); box-shadow:0 8px 30px rgba(0,0,0,0.4); }
+  .stat-card .k { font-size:11px; color:var(--text3); text-transform:uppercase; letter-spacing:1.5px; margin-bottom:6px; }
+  .stat-card .v { font-size:26px; font-weight:650; letter-spacing:-1px; }
+  .stat-card .sub { font-size:11px; color:var(--text3); margin-top:3px; }
+
+  /* ===== Grid ===== */
+  .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:18px; }
+
+  /* ===== Card ===== */
+  .card {
+    position:relative;
+    background: var(--card);
+    border-radius: 14px;
+    overflow:hidden;
+  }
+  .card::before {
+    content:""; position:absolute; inset:-1px; border-radius:14px; padding:1px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+    pointer-events:none; z-index:1;
+  }
+  .card-head {
+    display:flex; justify-content:space-between; align-items:center;
+    padding:16px 22px;
+    border-bottom:1px solid rgba(255,255,255,0.04);
+    background: var(--card2);
+  }
+  .card-head h2 { font-size:14px; font-weight:550; color:var(--text); }
+  .card-badge {
+    font-size:11px; padding:4px 10px; border-radius:20px;
+    background: rgba(123,126,240,0.10); color: var(--a); letter-spacing:0.5px;
+    border:1px solid rgba(123,126,240,0.15);
+  }
+  .card-body { padding:20px 22px; position:relative; z-index:0; }
+
+  /* ===== Email list ===== */
+  .email-list { list-style:none; max-height:520px; overflow-y:auto; }
+  .email-list::-webkit-scrollbar { width:3px; }
+  .email-list::-webkit-scrollbar-thumb { background:rgba(255,255,255,0.06); border-radius:2px; }
+
+  .email-item {
+    display:flex; gap:12px; padding:15px 0;
+    border-bottom:1px solid rgba(255,255,255,0.025);
+  }
+  .email-item:last-child { border-bottom:none; }
+  .email-bar {
+    width:3px; min-width:3px; border-radius:2px; align-self:stretch;
+    opacity: 0;
+  }
+  .email-item.hi .email-bar { background:var(--e); opacity:1; }
+  .email-item.md .email-bar { background:var(--w); opacity:1; }
+  .email-item.lo .email-bar { background:var(--c); opacity:0.6; }
+
+  .email-main { flex:1; min-width:0; }
+  .email-subj { font-size:13px; font-weight:530; color:var(--text); margin-bottom:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .email-info { font-size:11px; color:var(--text3); display:flex; gap:14px; }
+  .email-tags { display:flex; gap:5px; margin-top:6px; flex-wrap:wrap; }
+  .et {
+    font-size:11px; padding:2px 8px; border-radius:10px; letter-spacing:0.3px;
+  }
+  .et-hi { background:rgba(240,126,176,0.10); color:var(--e); }
+  .et-md { background:rgba(240,192,80,0.10); color:var(--w); }
+  .et-re { background:rgba(123,126,240,0.10); color:var(--a); border:1px solid rgba(123,126,240,0.15); }
+  .et-kw { background:rgba(255,255,255,0.03); color:var(--text2); }
+	  .shift-tag { font-size:10px; padding:1px 6px; border-radius:8px; }
+	  .shift-day { background:rgba(78,224,200,0.10); color:var(--c); }
+	  .shift-night { background:rgba(176,126,240,0.10); color:var(--b); }
+
+  .email-empty { text-align:center; color:var(--text3); padding:50px 0; font-size:13px; }
+
+  /* ===== Chart container ===== */
+  .chart-card {
+    position:relative;
+    background: var(--card);
+    border-radius: 14px;
+    padding:12px 6px;
+    margin-bottom:18px;
+  }
+  .chart-card::before {
+    content:""; position:absolute; inset:-1px; border-radius:14px; padding:1px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+    pointer-events:none;
+  }
+  .chart-card .inner { min-height:340px; }
+
+  /* ===== Table ===== */
+  .tbl { width:100%; border-collapse:collapse; font-size:12px; }
+  .tbl th { text-align:left; padding:9px 12px; color:var(--text3); font-weight:450; font-size:11px; letter-spacing:1px; text-transform:uppercase; border-bottom:1px solid rgba(255,255,255,0.04); }
+  .tbl td { padding:9px 12px; border-bottom:1px solid rgba(255,255,255,0.02); color:var(--text2); }
+  .tbl tr:hover td { background:rgba(255,255,255,0.012); }
+
+  /* ===== Misc ===== */
+  .note-err { padding:22px; text-align:center; color:var(--e); background:rgba(240,126,176,0.04); border-radius:12px; font-size:12px; border:1px solid rgba(240,126,176,0.10); }
+  .note-off { text-align:center; color:var(--text3); padding:36px 0; font-size:12px; }
+  .footer { text-align:center; margin-top:30px; padding-top:18px; border-top:1px solid rgba(255,255,255,0.03); color:var(--text3); font-size:11px; letter-spacing:1.5px; }
+
+  /* ===== Colors ===== */
+  .tx-a { color:var(--a); }
+  .tx-c { color:var(--c); }
+  .tx-d { color:var(--d); }
+  .tx-e { color:var(--e); }
+  .tx-w { color:var(--w); }
+
+  @media(max-width:1000px) {
+    .stat-row { grid-template-columns:repeat(3,1fr); }
+    .grid-2 { grid-template-columns:1fr; }
+    .container { padding:20px 14px; }
+  }
+</style>
+</head>
+<body>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-l">
+      <div class="header-logo">AO</div>
+      <h1>Auto <em>Office</em> 智能办公仪表盘</h1>
+    </div>
+    <div class="header-r">
+      <div class="l1">数据更新</div>
+      <div class="l2">{{ update_time }}</div>
+      {% if time_range_display %}
+      <div class="l3">
+        {% if time_range_display.email_since %}
+        <span>邮件 &ge; {{ time_range_display.email_since }}</span>
+        {% endif %}
+        {% if time_range_display.mes_since %}
+        <span>MES &ge; {{ time_range_display.mes_since }}</span>
+        {% endif %}
+      </div>
+      <div class="l4">{{ time_range_display.shift_display }}</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Stat Cards -->
+  <div class="stat-row">
+    <div class="stat-card">
+      <div class="k">邮件总数</div>
+      <div class="v tx-a">{{ email_stats.total }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="k">高优先级</div>
+      <div class="v tx-e">{{ email_stats.high }}</div>
+      <div class="sub">中优先级 {{ email_stats.medium }} 封</div>
+    </div>
+    <div class="stat-card">
+      <div class="k">需要回复</div>
+      <div class="v tx-w">{{ email_stats.needs_reply }}</div>
+    </div>
+    {% if mes_data and mes_data.capacity %}
+    <div class="stat-card">
+      <div class="k">产能达成率</div>
+      <div class="v {{ mes_data.capacity.summary.color_cls }}">{{ mes_data.capacity.summary.achievement_rate }}%</div>
+    </div>
+    {% endif %}
+    {% if mes_data and mes_data.yield %}
+    <div class="stat-card">
+      <div class="k">综合良率</div>
+      <div class="v {{ mes_data.yield.summary.color_cls }}">{{ mes_data.yield.summary.yield_rate }}%</div>
+    </div>
+    {% endif %}
+    {% if mes_data and mes_data.capacity %}
+    <div class="stat-card">
+      <div class="k">总产能</div>
+      <div class="v tx-a">{{ mes_data.capacity.summary.total_output_fmt }}</div>
+      <div class="sub">目标 {{ mes_data.capacity.summary.total_target_fmt }}</div>
+    </div>
+    {% endif %}
+    {% if mes_data and mes_data.yield %}
+    <div class="stat-card">
+      <div class="k">总良率</div>
+      <div class="v {{ mes_data.yield.summary.color_cls }}">{{ mes_data.yield.summary.yield_rate }}%</div>
+      <div class="sub">良品 {{ mes_data.yield.summary.total_good_fmt }}</div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Email + Overview -->
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-head">
+        <h2>需关注邮件</h2>
+        <span class="card-badge">{{ email_stats.important }} 封待处理</span>
+      </div>
+      <div class="card-body">
+        {% if emails %}
+        <ul class="email-list">
+          {% for email in emails %}
+          <li class="email-item {% if email.priority == 'high' %}hi{% elif email.priority == 'medium' %}md{% else %}lo{% endif %}">
+            <div class="email-bar"></div>
+            <div class="email-main">
+              <div class="email-subj">{{ email.subject or '(无主题)' }}</div>
+              <div class="email-info">
+                <span>{{ email.sender or '未知' }}</span>
+                <span>{{ email.date_str }}</span>
+                {% if email.shift_label %}
+                <span class="shift-tag shift-{{ email.shift }}">{{ email.shift_label }}</span>
+                {% endif %}
+              </div>
+              <div class="email-tags">
+                {% if email.priority == 'high' %}
+                <span class="et et-hi">高优先级</span>
+                {% elif email.priority == 'medium' %}
+                <span class="et et-md">中优先级</span>
+                {% endif %}
+                {% if email.needs_reply %}
+                <span class="et et-re">需回复</span>
+                {% endif %}
+                {% for kw in email.matched_keywords[:3] %}
+                <span class="et et-kw">{{ kw }}</span>
+                {% endfor %}
+              </div>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <div class="email-empty">暂无需要关注的邮件</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>数据概览</h2>
+        <span class="card-badge">可视化</span>
+      </div>
+      <div class="card-body">
+        {% if charts.get("email_priority") %}
+        {{ charts["email_priority"] }}
+        {% endif %}
+        {% if charts.get("capacity_gauge") or charts.get("yield_gauge") %}
+        <div style="{{ mes_data.gauge_style }}">
+          {% if charts.get("capacity_gauge") %}
+          <div>{{ charts["capacity_gauge"] }}</div>
+          {% endif %}
+          {% if charts.get("yield_gauge") %}
+          <div>{{ charts["yield_gauge"] }}</div>
+          {% endif %}
+        </div>
+        {% endif %}
+        {% if mes_data and mes_data.error %}
+        <div class="note-err">{{ mes_data.error }}</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- MES Charts -->
+  {% if charts.get("capacity") or charts.get("yield") %}
+  <div class="grid-2">
+    {% if charts.get("capacity") %}
+    <div class="chart-card"><div class="inner">{{ charts["capacity"] }}</div></div>
+    {% endif %}
+    {% if charts.get("yield") %}
+    <div class="chart-card"><div class="inner">{{ charts["yield"] }}</div></div>
+    {% endif %}
+  </div>
+
+  {% if mes_data and mes_data.capacity and mes_data.capacity.lines %}
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-head"><h2>产能明细</h2></div>
+      <div class="card-body">
+        <table class="tbl">
+          <thead><tr><th>产线</th><th>产出</th><th>目标</th><th>达成率</th></tr></thead>
+          <tbody>
+            {% for line in mes_data.capacity.lines %}
+            <tr>
+              <td>{{ line.name }}</td>
+              <td>{{ int(line.output) }}</td>
+              <td>{{ int(line.target) }}</td>
+              <td><span style="{{ line.color_style }}">{{ line.achievement_rate }}%</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% if mes_data.yield and mes_data.yield.lines %}
+    <div class="card">
+      <div class="card-head"><h2>良率明细</h2></div>
+      <div class="card-body">
+        <table class="tbl">
+          <thead><tr><th>产线</th><th>良品</th><th>不良</th><th>良率</th></tr></thead>
+          <tbody>
+            {% for line in mes_data.yield.lines %}
+            <tr>
+              <td>{{ line.name }}</td>
+              <td>{{ int(line.good) }}</td>
+              <td>{{ int(line.bad) }}</td>
+              <td><span style="{{ line.color_style }}">{{ line.yield_rate }}%</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+  {% endif %}
+
+  <!-- Not configured -->
+  {% if not mes_data or (not mes_data.capacity and not mes_data.yield and not mes_data.error) %}
+  {% if not charts.get("capacity") and not charts.get("yield") %}
+  <div class="chart-card" style="text-align:center;padding:28px;">
+    <div class="note-off">MES 未启用 &mdash; 在 config.yaml 中设置 mes.enabled = true 并配置 endpoints</div>
+  </div>
+  {% endif %}
+  {% endif %}
+
+  <div class="footer">Auto Office &copy; 2026</div>
+</div>
+
+<script>{{ plotly_js }}</script>
+</body>
+</html>

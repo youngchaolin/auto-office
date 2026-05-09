@@ -1,0 +1,16 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+
+# 用户配置（含账号密码，不提交）
+config.yaml
+
+# 生成输出
+output/
+
+# 虚拟环境
+venv/
+.venv/

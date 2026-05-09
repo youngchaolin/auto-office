@@ -1,0 +1,39 @@
+foxmail:
+  data_path: "./test_data"
+  account: "your_email@company.com"
+
+email_rules:
+  keywords:
+    high: ["紧急", "重要", "审批", "故障", "异常"]
+    medium: ["报告", "周报", "月报", "通知", "会议", "提醒"]
+  important_senders: ["boss@company.com", "manager@company.com"]
+  reply_markers: ["请回复", "请确认", "请处理", "请审批", "请知悉"]
+
+mes:
+  enabled: false
+  base_url: ""
+  login_url: ""
+  auth_type: "cookie"
+  username: ""
+  password: ""
+  token: ""
+  endpoints:
+    capacity: ""
+    yield_rate: ""
+
+time_range:
+  email_days: 2
+  mes_days: 3
+  shift: "both"
+
+shifts:
+  day_shift:
+    start: "08:00"
+    end: "20:00"
+  night_shift:
+    start: "20:00"
+    end: "08:00"
+
+output:
+  dir: "./output"
+  filename: "dashboard.html"

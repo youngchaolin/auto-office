@@ -1,0 +1,81 @@
+From sender1@company.com Mon Jan  5 10:00:00 2026
+From: Boss Zhang <boss@company.com>
+To: your_email@company.com
+Subject: 紧急：生产线故障需要立即处理
+Date: Mon, 5 Jan 2026 10:00:00 +0800
+Content-Type: text/plain; charset="utf-8"
+
+各位同事，
+
+今天上午3号线发生了异常故障，需要立即组织人员排查。请回复确认收到此邮件，并告知预计修复时间。
+
+此致
+张总
+
+From manager@company.com Mon Jan  5 11:30:00 2026
+From: Manager Li <manager@company.com>
+To: your_email@company.com
+Subject: 本周周报提交提醒
+Date: Mon, 5 Jan 2026 11:30:00 +0800
+Content-Type: text/plain; charset="utf-8"
+
+大家好，
+
+请各位在本周五前提交本周工作报告，请知悉。
+
+谢谢
+李经理
+
+From hr@company.com Mon Jan  5 14:00:00 2026
+From: HR Department <hr@company.com>
+To: all@company.com
+Subject: 2026年春节放假通知
+Date: Mon, 5 Jan 2026 14:00:00 +0800
+Content-Type: text/plain; charset="utf-8"
+
+全体员工：
+
+2026年春节放假安排如下：1月25日至2月1日放假，共8天。
+
+HR部
+
+From client@vendor.com Mon Jan  5 15:00:00 2026
+From: Client Wang <client@vendor.com>
+To: your_email@company.com
+Subject: 产品异常问题报告
+Date: Mon, 5 Jan 2026 15:00:00 +0800
+Content-Type: text/plain; charset="utf-8"
+
+你好，
+
+我们发现最新批次的产品存在质量异常，良率下降到85%，请尽快处理并回复我们。
+
+此致
+王客户
+
+From dev@company.com Mon Jan  5 16:00:00 2026
+From: Developer Liu <dev@company.com>
+To: your_email@company.com
+Subject: 关于新功能上线的会议通知
+Date: Mon, 5 Jan 2026 16:00:00 +0800
+Content-Type: text/plain; charset="utf-8"
+
+各位，
+
+明天下午2点开会讨论新功能上线事宜，请大家准时参加。
+
+谢谢
+刘工
+
+From security@company.com Mon Jan  5 17:00:00 2026
+From: Security Team <security@company.com>
+To: your_email@company.com
+Subject: 安全审批：系统权限变更申请
+Date: Mon, 5 Jan 2026 17:00:00 +0800
+Content-Type: text/plain; charset="utf-8"
+
+您好，
+
+您提交的系统权限变更申请需要审批，请确认以下信息是否正确，请审批后回复。
+
+安全团队
